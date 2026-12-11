@@ -49,6 +49,12 @@ extension UIList {
                 }
                 guard let newIndex, let oldIndex else { continue }
 
+                // like section operations, row deletes and inserts need initial indices:
+                // deletes are applied to old sections, and inserts to new sections
+                guard let oldOperationIndex = oldSections.firstIndex(where: { $0.date == date }),
+                    let newOperationIndex = newSections.firstIndex(where: { $0.date == date })
+                else { continue }
+
                 // 2 compare section rows
                 // isolate deletes and inserts, and remove them from row arrays, leaving only rows that are in both arrays: 'duplicates'
                 // this will allow to compare relative position changes of rows - swaps
@@ -62,13 +68,13 @@ extension UIList {
                 for rowId in rowIDsToDelete {
                     if let index = oldRows.firstIndex(where: { $0.id == rowId }) {
                         oldRows.remove(at: index)
-                        deleteOperations.append(.delete(oldIndex, index)) // this row was in old section, should not be in final result
+                        deleteOperations.append(.delete(oldOperationIndex, index)) // this row was in old section, should not be in final result
                     }
                 }
                 for rowId in rowIDsToInsert {
                     if let index = newRows.firstIndex(where: { $0.id == rowId }) {
                         // this row was not in old section, should add it to final result
-                        insertOperations.append(.insert(newIndex, index))
+                        insertOperations.append(.insert(newOperationIndex, index))
                     }
                 }
 
